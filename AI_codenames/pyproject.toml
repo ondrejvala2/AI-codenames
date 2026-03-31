@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-codenames"
+version = "0.1.0"
+description = "AI agent for playing the Codenames board game"
+authors = [
+    { name = "Ondřej Vala", email = "ondrej.vala@mail.muni.cz" }
+]
+requires-python = ">=3.12.0, <3.13"
+
+dependencies = [
+    "numpy>=1.26.0",             # BSD-3-Clause
+    "typer[all]>=0.12.0",        # MIT
+    "gensim>=4.3.0",             # LGPL-2.1
+    "nltk>=3.9.0",               # Apache-2.0
+    "tqdm>=4.66.0",              # MIT
+]
+
+[project.optional-dependencies]
+faiss = [
+    "faiss-cpu>=1.7.0",              # MIT
+]
+dev = [
+    "ruff~=0.11.13",             # MIT
+    "pre-commit~=4.2.0",         # MIT
+    "coverage~=7.9.0",           # Apache-2.0
+    "pytest~=7.4.0",             # MIT
+    "mypy~=1.19.1",              # MIT
+    "types-tqdm>=4.66.0",        # MIT
+]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+strict = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.ruff]
+line-length = 100
+exclude = [".venv", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

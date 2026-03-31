@@ -1,0 +1,59 @@
+[game]
+# seed = 42  # uncomment for reproducible games
+verbose = false
+
+[red]
+agent = "word2vec"
+model_path = "word2vec-google-news-300"
+center_method = "mean"
+similarity_metric = "cosine"
+use_faiss = false
+top_k_candidates = 100
+max_clue_count = 20
+max_clue_words = 500000  # limit candidate word list size (default: all ~500 000 words)
+
+[blue]
+agent = "word2vec"
+model_path = "word2vec-google-news-300"
+center_method = "mean"
+similarity_metric = "cosine"
+use_faiss = false
+top_k_candidates = 100
+max_clue_count = 20
+max_clue_words = 500000  # limit candidate word list size (default: all ~500 000 words)
+
+# ---------------------------------------------------------------------------
+# Argument reference
+# ---------------------------------------------------------------------------
+#
+# [game]
+#   seed               - Integer RNG seed for reproducible board/card shuffles.
+#                        Omit (or comment out) for a random game each run.
+#   verbose            - Print detailed turn-by-turn output to stdout.
+#
+# [red] / [blue]  (one section per team)
+#   agent              - Agent implementation to use. Currently only "word2vec"
+#                        is supported.
+#   model_path         - Path (or basename) of the KeyedVectors model file,
+#                        e.g. "word2vec-google-news-300" loads
+#                        word2vec-google-news-300.kv from the project root.
+#   center_method      - How to compute the centroid of a group of covered words
+#                        during the safety check:
+#                          "mean"          - plain average of word vectors
+#                          "weighted_mean" - weight vectors by inverse distance
+#                                            from the mean (down-weights outliers)
+#   similarity_metric  - Distance function used to rank clue candidates:
+#                          "cosine"     - cosine similarity (default, scale-invariant)
+#                          "euclidean"  - Euclidean distance
+#   use_faiss          - Accelerate nearest-neighbour search with a FAISS index.
+#                        Speeds up large vocabularies at the cost of extra memory.
+#   top_k_candidates   - For each team word, retrieve this many nearest candidate
+#                        clue words. All per-word results are merged into a single
+#                        pool. Larger values find better multi-word clues but are
+#                        slower (total candidates ≈ top_k_candidates × team_words).
+#   max_clue_count     - Hard upper bound on the count the agent may announce
+#                        with a clue (e.g. 4 → the agent says at most "WORD 4").
+#                        Keeps guesses conservative; omit or set to null for no limit.
+#   max_clue_words     - Limit how many words from the candidate word list are
+#                        loaded into memory. Useful to cap RAM usage when using
+#                        very large vocabularies. Set to null to load all words.

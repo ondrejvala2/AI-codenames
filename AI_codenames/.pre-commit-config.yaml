@@ -1,0 +1,45 @@
+repos:
+  # Local hooks - run type checking
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy type check
+        entry: bash -c 'unset VIRTUAL_ENV && cd AI_codenames && uv run mypy -p codenames'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: pytest
+        name: pytest tests
+        entry: bash -c 'unset VIRTUAL_ENV && cd AI_codenames && uv run pytest'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: commit-msg-length
+        name: Check commit message length (max 50 chars)
+        entry: python3 -c 'import sys; file=open(sys.argv[1]); line=file.readline().strip(); print(f"Error - Commit title is {len(line)} chars (max 50).") or sys.exit(1) if len(line) > 50 else sys.exit(0)'
+        language: system
+        stages: [commit-msg]
+
+  # Standard pre-commit hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: ["--maxkb=3500"]
+        exclude: "^(AI_codenames/)?data/"
+      - id: check-ast
+      - id: check-merge-conflict
+      - id: no-commit-to-branch
+        args: ["--branch", "main", "--pattern", "^(?!((feature|fix|hotfix|release|refactor)\\/[a-zA-Z0-9_\\-/]+)$).*"]
+
+  # Ruff linting and formatting
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.13
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
