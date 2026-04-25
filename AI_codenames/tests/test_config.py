@@ -21,8 +21,10 @@ class TestLoadConfig:
             '[red]\nagent = "dumb"\n\n[blue]\nagent = "dumb"\n',
         )
         cfg = load_config(cfg_file)
-        assert cfg.red_agent == AgentType.dumb
-        assert cfg.blue_agent == AgentType.dumb
+        assert cfg.red_spymaster == AgentType.dumb
+        assert cfg.red_operative == AgentType.dumb
+        assert cfg.blue_spymaster == AgentType.dumb
+        assert cfg.blue_operative == AgentType.dumb
 
     def test_default_verbose_is_false(self, tmp_path: Path) -> None:
         cfg_file = _write_config(
@@ -73,5 +75,40 @@ class TestLoadConfig:
         project_root = Path(__file__).parent.parent
         cfg = load_config(project_root / "configs" / "game.toml")
         assert isinstance(cfg, GameConfig)
-        assert isinstance(cfg.red_agent, AgentType)
-        assert isinstance(cfg.blue_agent, AgentType)
+        assert isinstance(cfg.red_spymaster, AgentType)
+        assert isinstance(cfg.blue_operative, AgentType)
+
+    def test_team_level_config_propagates_to_both_roles(self, tmp_path: Path) -> None:
+        cfg_file = _write_config(
+            tmp_path,
+            '[red]\nagent = "llm"\nspymaster_model = "gpt-4o"\n\n[blue]\nagent = "dumb"\n',
+        )
+        cfg = load_config(cfg_file)
+        assert cfg.red_spymaster == AgentType.llm
+        assert cfg.red_operative == AgentType.llm
+        assert cfg.red_spymaster_config["spymaster_model"] == "gpt-4o"
+        assert cfg.red_operative_config["spymaster_model"] == "gpt-4o"
+
+    def test_role_override_changes_only_that_role(self, tmp_path: Path) -> None:
+        cfg_file = _write_config(
+            tmp_path,
+            '[red]\nagent = "llm"\nspymaster_model = "gpt-4o"\n\n'
+            '[red.spymaster]\nagent = "human"\n\n'
+            '[blue]\nagent = "dumb"\n',
+        )
+        cfg = load_config(cfg_file)
+        assert cfg.red_spymaster == AgentType.human
+        assert cfg.red_operative == AgentType.llm
+        # Team-level keys still propagate to the overridden role.
+        assert cfg.red_spymaster_config["spymaster_model"] == "gpt-4o"
+
+    def test_role_override_can_override_keys(self, tmp_path: Path) -> None:
+        cfg_file = _write_config(
+            tmp_path,
+            '[red]\nagent = "llm"\nspymaster_model = "gpt-4o"\n\n'
+            '[red.operative]\nspymaster_model = "gpt-4o-mini"\n\n'
+            '[blue]\nagent = "dumb"\n',
+        )
+        cfg = load_config(cfg_file)
+        assert cfg.red_operative_config["spymaster_model"] == "gpt-4o-mini"
+        assert cfg.red_spymaster_config["spymaster_model"] == "gpt-4o"

@@ -14,6 +14,19 @@ from codenames.core.team import Team
 app = typer.Typer()
 
 
+def _load_dotenv_if_available() -> None:
+    """Load environment variables from a .env file if python-dotenv is installed.
+
+    Only required when using the LLM agent; silently no-ops otherwise so the
+    project still runs without the optional "llm" extra.
+    """
+    try:
+        from dotenv import load_dotenv  # noqa: PLC0415
+    except ImportError:
+        return
+    load_dotenv()
+
+
 @app.command()
 def play(
     config: Path = typer.Option(Path("configs/game.toml"), help="Path to TOML config file."),
@@ -26,6 +39,8 @@ def play(
     ),
 ) -> None:
     """Start an AI Codenames game."""
+
+    _load_dotenv_if_available()
 
     cfg: GameConfig = load_config(config)
 
@@ -40,12 +55,14 @@ def play(
 
     codenames = Codenames()
 
-    red_agent = make_agent(cfg.red_agent, "red", cfg.red_agent_config)
-    blue_agent = make_agent(cfg.blue_agent, "blue", cfg.blue_agent_config)
+    red_spymaster = make_agent(cfg.red_spymaster, "red", cfg.red_spymaster_config)
+    red_operative = make_agent(cfg.red_operative, "red", cfg.red_operative_config)
+    blue_spymaster = make_agent(cfg.blue_spymaster, "blue", cfg.blue_spymaster_config)
+    blue_operative = make_agent(cfg.blue_operative, "blue", cfg.blue_operative_config)
 
     teams: tuple[Team, Team] = (
-        Team("red", set(codenames.agents_words[0]), red_agent, red_agent),
-        Team("blue", set(codenames.agents_words[1]), blue_agent, blue_agent),
+        Team("red", set(codenames.agents_words[0]), red_spymaster, red_operative),
+        Team("blue", set(codenames.agents_words[1]), blue_spymaster, blue_operative),
     )
 
     if effective_verbose:

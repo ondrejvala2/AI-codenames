@@ -41,6 +41,14 @@ AGENT_CONFIGS: dict[str, dict[str, Any]] = {
     #     "max_clue_words": 500_000,
     # },
     "math": {},
+    # "llm": {
+    #     "provider": "openai",
+    #     "spymaster_model": "gpt-4o",
+    #     "operative_model": "gpt-4o-mini",
+    #     "temperature": 0.7,
+    #     "max_retries": 3,
+    # },
+    # "human": {},  # not meaningful in batch experiments — requires terminal I/O
     # "new_agent": {},  ← added here when a new AgentType is registered
 }
 

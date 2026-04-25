@@ -353,10 +353,10 @@ class TestLoadConfig:
         content = '[game]\nverbose = false\n\n[red]\nagent = "dumb"\n\n[blue]\nagent = "dumb"\n'
         toml.write_text(content)
         cfg = load_config(toml)
-        assert cfg.red_agent == AgentType.dumb
-        assert cfg.blue_agent == AgentType.dumb
-        assert isinstance(cfg.red_agent_config, dict)
-        assert isinstance(cfg.blue_agent_config, dict)
+        assert cfg.red_spymaster == AgentType.dumb
+        assert cfg.blue_operative == AgentType.dumb
+        assert isinstance(cfg.red_spymaster_config, dict)
+        assert isinstance(cfg.blue_operative_config, dict)
 
     def test_word2vec_config_preserved(self, tmp_path: Path) -> None:
         toml = tmp_path / "game.toml"
@@ -372,16 +372,22 @@ class TestLoadConfig:
             'agent = "dumb"\n'
         )
         cfg = load_config(toml)
-        assert cfg.red_agent == AgentType.word2vec
-        assert cfg.red_agent_config["model_path"] == "word2vec-google-news-300"
-        assert cfg.red_agent_config["center_method"] == "weighted_mean"
-        assert cfg.red_agent_config["top_k_candidates"] == 50
-        assert cfg.blue_agent == AgentType.dumb
+        assert cfg.red_spymaster == AgentType.word2vec
+        assert cfg.red_operative == AgentType.word2vec
+        assert cfg.red_spymaster_config["model_path"] == "word2vec-google-news-300"
+        assert cfg.red_spymaster_config["center_method"] == "weighted_mean"
+        assert cfg.red_spymaster_config["top_k_candidates"] == 50
+        assert cfg.blue_spymaster == AgentType.dumb
 
     def test_game_config_has_agent_config_fields(self) -> None:
-        cfg = GameConfig(red_agent=AgentType.dumb, blue_agent=AgentType.dumb)
-        assert cfg.red_agent_config == {}
-        assert cfg.blue_agent_config == {}
+        cfg = GameConfig(
+            red_spymaster=AgentType.dumb,
+            red_operative=AgentType.dumb,
+            blue_spymaster=AgentType.dumb,
+            blue_operative=AgentType.dumb,
+        )
+        assert cfg.red_spymaster_config == {}
+        assert cfg.blue_operative_config == {}
 
 
 # ---------------------------------------------------------------------------
