@@ -64,6 +64,45 @@ class TestGiveClue:
         with pytest.raises(InvalidClueError):
             agent.give_clue(["LION"], {"LION"}, set(), set())
 
+    def test_clue_counters_happy_path(self) -> None:
+        client = FakeClient(["ANIMAL 2"])
+        agent = LLMAgent("red", _config(), client)
+        agent.give_clue(["LION", "MOON"], {"LION"}, {"MOON"}, set())
+        assert agent.clue_attempts == 1
+        assert agent.clue_invalid == 0
+
+    def test_clue_counters_count_each_kind_of_invalid(self) -> None:
+        # parse failure → stem conflict → used clue → success
+        client = FakeClient(["nonsense", "LIONS 2", "ZEBRA 2", "ANIMAL 2"])
+        agent = LLMAgent("red", _config(max_retries=5), client)
+        agent.give_clue(
+            ["LION", "MOON"],
+            {"LION"},
+            {"MOON"},
+            set(),
+            used_clues={"zebra"},
+        )
+        assert agent.clue_attempts == 4
+        assert agent.clue_invalid == 3
+
+    def test_clue_counters_on_retry_exhaustion(self) -> None:
+        client = FakeClient(["LIONS 2", "LIONESS 2", "LIONHEART 2"])
+        agent = LLMAgent("red", _config(max_retries=3), client)
+        with pytest.raises(InvalidClueError):
+            agent.give_clue(["LION"], {"LION"}, set(), set())
+        assert agent.clue_attempts == 3
+        assert agent.clue_invalid == 3
+
+    def test_reset_stats(self) -> None:
+        client = FakeClient(["LIONS 2", "ANIMAL 2"])
+        agent = LLMAgent("red", _config(), client)
+        agent.give_clue(["LION"], {"LION"}, set(), set())
+        assert agent.clue_attempts == 2
+        assert agent.clue_invalid == 1
+        agent.reset_stats()
+        assert agent.clue_attempts == 0
+        assert agent.clue_invalid == 0
+
     def test_show_reasoning_prints_response(self, capsys: pytest.CaptureFixture[str]) -> None:
         client = FakeClient(["I'll target LION with the ANIMAL concept.\nANIMAL 1"])
         cfg = LLMConfig(spymaster_model="x", operative_model="x", show_reasoning=True)
@@ -82,8 +121,8 @@ class TestMakeGuess:
         guess = agent.make_guess(["LION", "MOON"], "ANIMAL", 2, [])
         assert guess == "LION"
 
-    def test_pass(self) -> None:
-        client = FakeClient(["PASS"])
+    def test_stop(self) -> None:
+        client = FakeClient(["STOP"])
         agent = LLMAgent("red", _config(), client)
         assert agent.make_guess(["LION"], "ANIMAL", 1, []) is None
 

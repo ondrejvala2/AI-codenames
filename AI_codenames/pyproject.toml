@@ -35,6 +35,12 @@ dev = [
     "mypy~=1.19.1",              # MIT
     "types-tqdm>=4.66.0",        # MIT
 ]
+notebook = [
+    "jupyter>=1.0.0",            # BSD-3-Clause
+    "pandas>=2.2.0",             # BSD-3-Clause
+    "matplotlib>=3.8.0",         # PSF-based
+    "seaborn>=0.13.0",           # BSD-3-Clause
+]
 
 [tool.mypy]
 python_version = "3.12"

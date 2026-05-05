@@ -1,6 +1,6 @@
 from codenames.core.codenames import Codenames
 from codenames.core.team import Team
-from codenames.models.exceptions import InvalidClueError
+from codenames.models.exceptions import GameStalledError, InvalidClueError
 from codenames.models.result import GameResult, GuessRecord, TurnRecord
 from codenames.utils.stemmer import has_board_stem_conflict, stem
 
@@ -9,11 +9,16 @@ class GameEngine:
     """Orchestrates a full Codenames game between two teams."""
 
     def __init__(
-        self, codenames: Codenames, teams: tuple[Team, Team], verbose: bool = False
+        self,
+        codenames: Codenames,
+        teams: tuple[Team, Team],
+        verbose: bool = False,
+        max_turns: int | None = None,
     ) -> None:
         self.codenames = codenames
         self.teams = teams
         self.verbose = verbose
+        self.max_turns = max_turns
         self.board: list[str] = list(codenames.board)
 
     def _remove_from_board(self, word: str) -> None:
@@ -91,3 +96,5 @@ class GameEngine:
                 return GameResult(winner=winner, rounds=turn + 1, turns=turn_records)
 
             turn += 1
+            if self.max_turns is not None and turn >= self.max_turns:
+                raise GameStalledError(self.max_turns)

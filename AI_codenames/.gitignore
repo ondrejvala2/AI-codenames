@@ -29,6 +29,9 @@ htmlcov/
 # Linting
 .ruff_cache/
 
+# Jupyter
+.ipynb_checkpoints/
+
 # IDE
 .vscode/
 .idea/

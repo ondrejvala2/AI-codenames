@@ -14,6 +14,7 @@ from codenames.agents.llm.client import LLMClient
 from codenames.agents.llm.openai_client import OpenAIClient
 from codenames.agents.llm.parser import LLMParseError, parse_clue, parse_guess
 from codenames.agents.llm_config import LLMConfig, llm_config_from_dict
+from codenames.constants import STOP_WORD
 from codenames.models.exceptions import InvalidClueError
 from codenames.utils.stemmer import has_board_stem_conflict, stem
 
@@ -25,6 +26,12 @@ class LLMAgent(Agent):
         super().__init__(team)
         self.config = config
         self.client = client
+        self.clue_attempts = 0
+        self.clue_invalid = 0
+
+    def reset_stats(self) -> None:
+        self.clue_attempts = 0
+        self.clue_invalid = 0
 
     def give_clue(
         self,
@@ -55,11 +62,13 @@ class LLMAgent(Agent):
                 model=self.config.spymaster_model,
                 temperature=self.config.temperature,
             )
+            self.clue_attempts += 1
             if self.config.show_reasoning:
                 print(f"\n[{self.team.upper()} spymaster reasoning]\n{response}\n")
             try:
                 clue, count = parse_clue(response)
             except LLMParseError as exc:
+                self.clue_invalid += 1
                 last_error = (
                     f"Your previous response could not be parsed: {exc} "
                     "Respond with exactly one word and a positive integer, "
@@ -68,6 +77,7 @@ class LLMAgent(Agent):
                 continue
 
             if used_clues and clue.lower() in used_clues:
+                self.clue_invalid += 1
                 last_error = (
                     f"Your previous clue '{clue}' has already been used this game. "
                     "Please pick a different word."
@@ -76,6 +86,7 @@ class LLMAgent(Agent):
 
             conflict = _find_stem_conflict(clue, board)
             if conflict is not None:
+                self.clue_invalid += 1
                 last_error = (
                     f"Your previous clue '{clue}' shares a stem (or is a substring match) "
                     f"with the board word '{conflict}'. Return a different word whose stem "
@@ -125,7 +136,7 @@ class LLMAgent(Agent):
             except LLMParseError as exc:
                 last_error = (
                     f"Your previous response could not be parsed: {exc} "
-                    "Respond with a single word from the board, or PASS."
+                    f"Respond with a single word from the board, or {STOP_WORD}."
                 )
                 continue
 
@@ -164,5 +175,8 @@ def _find_stem_conflict(clue: str, board: list[str]) -> str | None:
 def make_llm_agent(team: str, agent_config: dict[str, Any]) -> LLMAgent:
     """Factory used by :func:`codenames.agents.make_agent`."""
     cfg = llm_config_from_dict(agent_config)
-    client: LLMClient = OpenAIClient()
+    client: LLMClient = OpenAIClient(
+        base_url=cfg.base_url,
+        api_key_env=cfg.api_key_env,
+    )
     return LLMAgent(team, cfg, client)

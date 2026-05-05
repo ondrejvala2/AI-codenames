@@ -8,6 +8,8 @@ retry loop can feed the reason back to the model.
 
 import re
 
+from codenames.constants import STOP_WORD
+
 
 class LLMParseError(ValueError):
     """Raised when the model's response cannot be parsed."""
@@ -57,23 +59,23 @@ def parse_clue(response: str) -> tuple[str, int]:
 
 
 def parse_guess(response: str) -> str | None:
-    """Parse an operative response into a single board word or ``None`` for PASS.
+    """Parse an operative response into a single board word or ``None`` for STOP.
 
-    Returns the uppercase word, or ``None`` if the model chose to pass.
+    Returns the uppercase word, or ``None`` if the model chose to stop guessing.
     Raises :class:`LLMParseError` if no single word can be extracted.
     """
     cleaned = _strip_decorations(response)
     last_line = cleaned.splitlines()[-1].strip() if cleaned else ""
     last_line = _strip_decorations(last_line)
 
-    if last_line.upper() == "PASS":
+    if last_line.upper() == STOP_WORD:
         return None
 
     matches: list[str] = re.findall(rf"\b({_WORD})\b", last_line)
     if not matches:
         raise LLMParseError(
             "Could not parse a guess from the response. "
-            "Expected a single word or 'PASS'. "
+            f"Expected a single word or '{STOP_WORD}'. "
             f"Got: {response!r}"
         )
     return matches[-1].upper()

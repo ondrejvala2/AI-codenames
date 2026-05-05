@@ -62,11 +62,11 @@ class TestParseGuess:
     def test_bold(self) -> None:
         assert parse_guess("**LION**") == "LION"
 
-    def test_pass(self) -> None:
-        assert parse_guess("PASS") is None
+    def test_stop(self) -> None:
+        assert parse_guess("STOP") is None
 
-    def test_pass_lowercase(self) -> None:
-        assert parse_guess("pass") is None
+    def test_stop_lowercase(self) -> None:
+        assert parse_guess("stop") is None
 
     def test_multiline_picks_last_word(self) -> None:
         assert parse_guess("I think the answer is LION") == "LION"

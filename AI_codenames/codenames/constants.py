@@ -4,6 +4,8 @@ PLUS_STARTING_AGENTS = 1
 CIVILIANS = 7
 ASSASSINS = 1
 
+STOP_WORD = "STOP"
+
 
 GAME_WORDS = [
     "AFRICA",
@@ -179,7 +181,7 @@ GAME_WORDS = [
     "HOSPITAL",
     "HOTEL",
     "ICE",
-    "ICE CREAM",
+    "ICE-CREAM",
     "INDIA",
     "IRON",
     "IVORY",
@@ -209,7 +211,7 @@ GAME_WORDS = [
     "LINK",
     "LION",
     "LITTER",
-    "LOCH NESS",
+    "LOCH-NESS",
     "LOCK",
     "LOG",
     "LONDON",
@@ -239,7 +241,7 @@ GAME_WORDS = [
     "NAIL",
     "NEEDLE",
     "NET",
-    "NEW YORK",
+    "NEW-YORK",
     "NIGHT",
     "NINJA",
     "NOTE",
@@ -315,7 +317,7 @@ GAME_WORDS = [
     "SCIENTIST",
     "SCORPION",
     "SCREEN",
-    "SCUBA DIVER",
+    "SCUBA-DIVER",
     "SEAL",
     "SERVER",
     "SHADOW",

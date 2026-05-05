@@ -15,6 +15,8 @@ class LLMConfig:
     max_retries: int = 3
     temperature: float | None = None
     show_reasoning: bool = False
+    base_url: str | None = None
+    api_key_env: str = "OPENAI_API_KEY"
 
 
 def _load_prompt(value: str | None) -> str | None:
@@ -41,6 +43,8 @@ def llm_config_from_dict(data: dict[str, Any]) -> LLMConfig:
         "max_retries",
         "temperature",
         "show_reasoning",
+        "base_url",
+        "api_key_env",
     }
     filtered = {k: v for k, v in data.items() if k in allowed}
 
