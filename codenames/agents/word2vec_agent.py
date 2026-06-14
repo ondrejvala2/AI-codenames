@@ -155,7 +155,7 @@ class Word2VecAgent(Agent):
         k: int,
     ) -> list[tuple[str, NDArray[np.float32]]]:
         """Return top-k candidate words by similarity using a FAISS index."""
-        import faiss  # type: ignore[import-untyped]  # noqa: PLC0415
+        import faiss  # type: ignore[import-not-found]  # noqa: PLC0415
 
         vecs = np.stack(
             [self.model[w] if w in self.model else self.model[w.upper()] for w in candidate_words]

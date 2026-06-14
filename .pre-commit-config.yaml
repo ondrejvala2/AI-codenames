@@ -4,14 +4,14 @@ repos:
     hooks:
       - id: mypy
         name: mypy type check
-        entry: bash -c 'unset VIRTUAL_ENV && cd AI_codenames && uv run mypy -p codenames'
+        entry: bash -c 'unset VIRTUAL_ENV && uv run mypy -p codenames'
         language: system
         types: [python]
         pass_filenames: false
 
       - id: pytest
         name: pytest tests
-        entry: bash -c 'unset VIRTUAL_ENV && cd AI_codenames && uv run pytest'
+        entry: bash -c 'unset VIRTUAL_ENV && uv run pytest'
         language: system
         pass_filenames: false
         always_run: true
@@ -30,7 +30,7 @@ repos:
       - id: trailing-whitespace
       - id: check-added-large-files
         args: ["--maxkb=3500"]
-        exclude: "^(AI_codenames/)?data/"
+        exclude: "^data/"
       - id: check-ast
       - id: check-merge-conflict
       - id: no-commit-to-branch
