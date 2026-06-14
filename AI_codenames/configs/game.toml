@@ -32,8 +32,8 @@ max_clue_words = 500000  # limit candidate word list size (default: all ~500 000
 #   verbose            - Print detailed turn-by-turn output to stdout.
 #
 # [red] / [blue]  (one section per team)
-#   agent              - Agent implementation to use. Currently only "word2vec"
-#                        is supported.
+#   agent              - Agent implementation to use.
+#                        Supported values: "dumb", "word2vec", "math", "llm", "human".
 #   model_path         - Path (or basename) of the KeyedVectors model file,
 #                        e.g. "word2vec-google-news-300" loads
 #                        word2vec-google-news-300.kv from the project root.

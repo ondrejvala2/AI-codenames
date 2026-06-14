@@ -17,15 +17,16 @@ dependencies = [
     "gensim>=4.3.0",             # LGPL-2.1
     "nltk>=3.9.0",               # Apache-2.0
     "tqdm>=4.66.0",              # MIT
+    "matplotlib>=3.8.0",         # PSF-based
+    "seaborn>=0.13.0",           # BSD-3-Clause
+    "pandas>=2.2.0",             # BSD-3-Clause
+    "openai>=1.50.0",            # Apache-2.0
+    "python-dotenv>=1.0.0",      # BSD-3-Clause
 ]
 
 [project.optional-dependencies]
 faiss = [
     "faiss-cpu>=1.7.0",              # MIT
-]
-llm = [
-    "openai>=1.50.0",                # Apache-2.0
-    "python-dotenv>=1.0.0",          # BSD-3-Clause
 ]
 dev = [
     "ruff~=0.11.13",             # MIT

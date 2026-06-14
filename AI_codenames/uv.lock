@@ -13,8 +13,13 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "gensim" },
+    { name = "matplotlib" },
     { name = "nltk" },
     { name = "numpy" },
+    { name = "openai" },
+    { name = "pandas" },
+    { name = "python-dotenv" },
+    { name = "seaborn" },
     { name = "tqdm" },
     { name = "typer" },
 ]
@@ -31,10 +36,6 @@ dev = [
 faiss = [
     { name = "faiss-cpu" },
 ]
-llm = [
-    { name = "openai" },
-    { name = "python-dotenv" },
-]
 notebook = [
     { name = "jupyter" },
     { name = "matplotlib" },
@@ -48,22 +49,25 @@ requires-dist = [
     { name = "faiss-cpu", marker = "extra == 'faiss'", specifier = ">=1.7.0" },
     { name = "gensim", specifier = ">=4.3.0" },
     { name = "jupyter", marker = "extra == 'notebook'", specifier = ">=1.0.0" },
+    { name = "matplotlib", specifier = ">=3.8.0" },
     { name = "matplotlib", marker = "extra == 'notebook'", specifier = ">=3.8.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = "~=1.19.1" },
     { name = "nltk", specifier = ">=3.9.0" },
     { name = "numpy", specifier = ">=1.26.0" },
-    { name = "openai", marker = "extra == 'llm'", specifier = ">=1.50.0" },
+    { name = "openai", specifier = ">=1.50.0" },
+    { name = "pandas", specifier = ">=2.2.0" },
     { name = "pandas", marker = "extra == 'notebook'", specifier = ">=2.2.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = "~=4.2.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "~=7.4.0" },
-    { name = "python-dotenv", marker = "extra == 'llm'", specifier = ">=1.0.0" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "~=0.11.13" },
+    { name = "seaborn", specifier = ">=0.13.0" },
     { name = "seaborn", marker = "extra == 'notebook'", specifier = ">=0.13.0" },
     { name = "tqdm", specifier = ">=4.66.0" },
     { name = "typer", extras = ["all"], specifier = ">=0.12.0" },
     { name = "types-tqdm", marker = "extra == 'dev'", specifier = ">=4.66.0" },
 ]
-provides-extras = ["faiss", "llm", "dev", "notebook"]
+provides-extras = ["faiss", "dev", "notebook"]
 
 [[package]]
 name = "annotated-doc"

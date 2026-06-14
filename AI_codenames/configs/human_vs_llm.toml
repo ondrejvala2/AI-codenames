@@ -3,14 +3,13 @@ verbose = true
 
 # Red team: human spymaster, LLM operative on the same team.
 [red]
+agent = "human"
+
+[red.operative]
 agent = "llm"
 provider = "openai"
-spymaster_model = "gpt-4o"
-operative_model = "gpt-5-mini"
-show_reasoning = true   # print the LLM's rationale before each clue/guess
-
-[red.spymaster]
-agent = "human"
+operative_model = "gpt-4o-mini"
+show_reasoning = true   # print the LLM's rationale before each guess
 
 # Blue team: fully LLM.
 [blue]

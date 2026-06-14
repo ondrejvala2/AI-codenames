@@ -37,10 +37,6 @@ from codenames.agents.agent import Agent
 from codenames.agents.math_config import MathConfig
 from codenames.utils.stemmer import stem
 
-# ---------------------------------------------------------------------------
-# Combinatorial number system helpers
-# ---------------------------------------------------------------------------
-
 
 def lex_rank(n: int, positions: list[int]) -> int:
     """Compute the 0-indexed lexicographic rank of a k-subset.
@@ -86,25 +82,14 @@ def lex_unrank(n: int, k: int, rank: int) -> list[int]:
     return positions
 
 
-# ---------------------------------------------------------------------------
-# Agent
-# ---------------------------------------------------------------------------
-
-
 class MathAgent(Agent):
     """Combinatorial index agent: encodes/decodes word subsets via lex rank."""
 
     def __init__(self, team: str, config: MathConfig) -> None:
         super().__init__(team)
         self._config = config
-        # Cache: frozenset(board) → sorted valid vocab list
         self._vocab_cache: dict[frozenset[str], list[str]] = {}
-        # Cache: (frozenset(full_board), clue_lower, count) → ordered target words
         self._guess_cache: dict[tuple[frozenset[str], str, int], list[str]] = {}
-
-    # ------------------------------------------------------------------
-    # Vocabulary helpers
-    # ------------------------------------------------------------------
 
     @cached_property
     def _all_words(self) -> list[str]:
@@ -157,13 +142,8 @@ class MathAgent(Agent):
         result: list[str] = []
         for w, w_stem in zip(self._all_words, self._word_stems):
             w_lower = w.lower()
-            # Exact match
-            if w_lower in board_lower_set:
+            if w_lower in board_lower_set or w_stem in board_stems:
                 continue
-            # Stem conflict
-            if w_stem in board_stems:
-                continue
-            # Substring conflict in either direction
             if any(w_lower in b or b in w_lower for b in board_lower):
                 continue
             result.append(w)
@@ -171,10 +151,6 @@ class MathAgent(Agent):
         vocab = sorted(result)
         self._vocab_cache[board_key] = vocab
         return vocab
-
-    # ------------------------------------------------------------------
-    # Spymaster
-    # ------------------------------------------------------------------
 
     def give_clue(
         self,
@@ -199,7 +175,6 @@ class MathAgent(Agent):
         board_sorted = sorted(w.upper() for w in board)
         valid_vocab = self._build_valid_vocab(board_sorted)
 
-        # Only consider team words that are still on the board
         remaining_team = sorted(w.upper() for w in team_words if w.upper() in board_sorted)
 
         max_k = len(remaining_team)
@@ -217,17 +192,12 @@ class MathAgent(Agent):
                 if self._is_valid_clue(clue, board_sorted, used_clues):
                     return clue, k
 
-        # Fallback: first valid word from the word list with count = 1
         if self._config.fallback_to_dumb:
             for w in self._all_words:
                 if self._is_valid_clue(w, board_sorted, used_clues):
                     return w, 1
 
         return "unknown", 1
-
-    # ------------------------------------------------------------------
-    # Operative
-    # ------------------------------------------------------------------
 
     def make_guess(
         self,
@@ -243,7 +213,6 @@ class MathAgent(Agent):
         ensures the same vocabulary and board are used regardless of how many
         guesses have already been made.
         """
-        # Reconstruct full board at start of this turn
         full_board_sorted = sorted({w.upper() for w in board} | {w.upper() for w in guesses_so_far})
         cache_key = (frozenset(full_board_sorted), clue.lower(), count)
 
@@ -256,7 +225,7 @@ class MathAgent(Agent):
                 positions = lex_unrank(len(full_board_sorted), count, rank)
                 target = [full_board_sorted[i] for i in positions]
             else:
-                # Clue not found in valid vocab — fall back to first count board words
+                # Clue not in the valid vocab: fall back to the first count board words.
                 target = list(full_board_sorted[:count])
 
             self._guess_cache[cache_key] = target
@@ -266,11 +235,6 @@ class MathAgent(Agent):
         remaining = [w for w in target_words if w not in guessed_set and w in board]
 
         return remaining[0] if remaining else None
-
-
-# ---------------------------------------------------------------------------
-# Factory
-# ---------------------------------------------------------------------------
 
 
 def make_math_agent(team: str, agent_config: dict[str, Any]) -> MathAgent:

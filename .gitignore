@@ -1,3 +1,8 @@
 AI_codenames/word2vec-google-news-300.kv
 AI_codenames/word2vec-google-news-300.kv.vectors.npy
 AI_codenames/result.json
+AI_codenames/docs/_tmp/
+AI_codenames/docs/report.pdf
+AI_codenames/docs/report.tex
+AI_codenames/results/
+AI_codenames_git/

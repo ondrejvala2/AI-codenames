@@ -7,9 +7,7 @@ import pytest
 from codenames.agents.math_agent import MathAgent, lex_rank, lex_unrank
 from codenames.agents.math_config import MathConfig
 
-# ---------------------------------------------------------------------------
 # lex_rank / lex_unrank unit tests
-# ---------------------------------------------------------------------------
 
 
 def test_lex_rank_unrank_small_exhaustive() -> None:
@@ -67,9 +65,7 @@ def test_lex_rank_empty_subset() -> None:
     assert lex_unrank(5, 0, 0) == []
 
 
-# ---------------------------------------------------------------------------
 # MathAgent round-trip tests
-# ---------------------------------------------------------------------------
 
 
 def _make_agent(team: str = "red") -> MathAgent:

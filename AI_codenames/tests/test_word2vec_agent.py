@@ -12,9 +12,7 @@ from codenames.agents.word2vec_agent import Word2VecAgent
 from codenames.agents.word2vec_config import Word2VecConfig, word2vec_config_from_dict
 from codenames.config import GameConfig, load_config  # noqa: F401
 
-# ---------------------------------------------------------------------------
 # Test helpers / fixtures
-# ---------------------------------------------------------------------------
 
 _DIM = 16  # small dimension for fast tests
 
@@ -64,9 +62,7 @@ def _make_agent(
     return _MockWord2VecAgent("red", cfg, mock_vocab, mock_cands)
 
 
-# ---------------------------------------------------------------------------
 # TestWord2VecConfig
-# ---------------------------------------------------------------------------
 
 
 class TestWord2VecConfig:
@@ -122,9 +118,7 @@ class TestWord2VecConfig:
         assert cfg.model_path == "w2v"
 
 
-# ---------------------------------------------------------------------------
 # TestComputeCenter
-# ---------------------------------------------------------------------------
 
 
 class TestComputeCenter:
@@ -157,9 +151,7 @@ class TestComputeCenter:
         assert float(abs(weighted_mean[0] - 1.0)) < float(abs(plain_mean[0] - 1.0))
 
 
-# ---------------------------------------------------------------------------
 # TestSimilarity
-# ---------------------------------------------------------------------------
 
 
 class TestSimilarity:
@@ -196,9 +188,7 @@ class TestSimilarity:
         assert agent._similarity(ref, close, "euclidean") > agent._similarity(ref, far, "euclidean")
 
 
-# ---------------------------------------------------------------------------
 # TestGiveClue
-# ---------------------------------------------------------------------------
 
 _BOARD = ["APPLE", "BANK", "CAR", "DOG", "EGG", "FAN", "GUN", "HAT", "ICE", "JAR"]
 _TEAM = {"APPLE", "BANK", "CAR"}
@@ -255,9 +245,7 @@ class TestGiveClue:
         assert clue == clue.lower()
 
 
-# ---------------------------------------------------------------------------
 # TestMakeGuess
-# ---------------------------------------------------------------------------
 
 
 class TestMakeGuess:
@@ -308,9 +296,7 @@ class TestMakeGuess:
         assert third is None or third in board
 
 
-# ---------------------------------------------------------------------------
 # TestAgentsInit
-# ---------------------------------------------------------------------------
 
 
 class TestAgentsInit:
@@ -342,9 +328,7 @@ class TestAgentsInit:
         assert isinstance(agent, DumbAgent)
 
 
-# ---------------------------------------------------------------------------
 # TestLoadConfig
-# ---------------------------------------------------------------------------
 
 
 class TestLoadConfig:
@@ -390,9 +374,7 @@ class TestLoadConfig:
         assert cfg.blue_operative_config == {}
 
 
-# ---------------------------------------------------------------------------
 # TestFindBestClue
-# ---------------------------------------------------------------------------
 
 
 class TestFindBestClue:
@@ -515,9 +497,7 @@ class TestFindBestClue:
             assert clue == clue.lower()
 
 
-# ---------------------------------------------------------------------------
 # TestWord2VecConfig — lookahead field additions
-# ---------------------------------------------------------------------------
 
 
 class TestWord2VecConfigLookahead:
@@ -547,9 +527,7 @@ class TestWord2VecConfigLookahead:
         assert cfg.n_opponent_guesses == 2
 
 
-# ---------------------------------------------------------------------------
 # TestPredictOpponentRemovals
-# ---------------------------------------------------------------------------
 
 
 def _make_agent_with_vocab(
@@ -606,9 +584,7 @@ class TestPredictOpponentRemovals:
         assert result == {"X"}
 
 
-# ---------------------------------------------------------------------------
 # TestScoreFutureBoard
-# ---------------------------------------------------------------------------
 
 
 class TestScoreFutureBoard:
@@ -652,9 +628,7 @@ class TestScoreFutureBoard:
         assert result == 0
 
 
-# ---------------------------------------------------------------------------
 # TestLookaheadGiveClue
-# ---------------------------------------------------------------------------
 
 
 class TestLookaheadGiveClue:

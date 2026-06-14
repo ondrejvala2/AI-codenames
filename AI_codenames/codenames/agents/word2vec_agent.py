@@ -34,12 +34,7 @@ class Word2VecAgent(Agent):
     def __init__(self, team: str, config: Word2VecConfig) -> None:
         super().__init__(team)
         self._config = config
-        # Operative cache: (clue_lower, count) -> ordered guess list
         self._guess_cache: dict[tuple[str, int], list[str]] = {}
-
-    # ------------------------------------------------------------------
-    # Lazy model / candidate loading
-    # ------------------------------------------------------------------
 
     @cached_property
     def model(self) -> KeyedVectors:
@@ -59,7 +54,6 @@ class Word2VecAgent(Agent):
             print(f"Model loaded ({len(kv):,} vectors).")
             return kv
 
-        # Check for a previously saved local cache of the downloaded model
         kv_cache = Path(f"{self._config.model_path}.kv")
         if kv_cache.exists():
             print(f"Loading cached model from '{kv_cache}'...")
@@ -67,7 +61,7 @@ class Word2VecAgent(Agent):
             print(f"Model loaded ({len(kv):,} vectors).")
             return kv
 
-        # First run: download via gensim, then save locally for future use
+        # First run: download via gensim, then cache locally for future loads.
         print(f"Downloading word2vec model '{self._config.model_path}' via gensim (one-time)...")
         downloaded: KeyedVectors = api.load(self._config.model_path)
         print(f"Saving model to '{kv_cache}' for faster future loads...")
@@ -93,10 +87,6 @@ class Word2VecAgent(Agent):
         print(f"Candidate word list ready: {len(result):,} words in vocabulary.")
         return result
 
-    # ------------------------------------------------------------------
-    # Vocabulary helpers
-    # ------------------------------------------------------------------
-
     def _in_vocab(self, word: str) -> bool:
         return word.upper() in self.model or word.lower() in self.model
 
@@ -118,10 +108,6 @@ class Word2VecAgent(Agent):
             if vec is not None:
                 result.append((w, vec))
         return result
-
-    # ------------------------------------------------------------------
-    # Center computation
-    # ------------------------------------------------------------------
 
     def _compute_center(
         self,
@@ -146,10 +132,6 @@ class Word2VecAgent(Agent):
         weighted: NDArray[np.float32] = (mat * weights[:, np.newaxis]).sum(axis=0)
         return weighted
 
-    # ------------------------------------------------------------------
-    # Similarity computation
-    # ------------------------------------------------------------------
-
     def _similarity(
         self,
         vec_a: NDArray[np.float32],
@@ -165,10 +147,6 @@ class Word2VecAgent(Agent):
             return float(np.dot(vec_a, vec_b) / (norm_a * norm_b))
         # euclidean: negate so "higher is better" invariant holds
         return float(-np.linalg.norm(vec_a - vec_b))
-
-    # ------------------------------------------------------------------
-    # FAISS helpers (optional)
-    # ------------------------------------------------------------------
 
     def _faiss_top_k(
         self,
@@ -203,10 +181,6 @@ class Word2VecAgent(Agent):
                     result.append((word, vec))
         return result
 
-    # ------------------------------------------------------------------
-    # Candidate pool: top-k per team word (union)
-    # ------------------------------------------------------------------
-
     def _get_candidates_per_word(
         self,
         team_embedded: list[tuple[str, NDArray[np.float32]]],
@@ -228,7 +202,7 @@ class Word2VecAgent(Agent):
             if self._config.use_faiss:
                 top_k = self._faiss_top_k(valid, team_vec, k)
             else:
-                # Score every valid candidate against this team word's vector
+
                 def _score(w: str, tv: NDArray[np.float32] = team_vec) -> float:
                     key = w if w in self.model else w.upper()
                     try:
@@ -246,19 +220,11 @@ class Word2VecAgent(Agent):
 
         return result
 
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
-
     def _cap_count(self, clue: str, count: int) -> tuple[str, int]:
         """Apply max_clue_count cap if configured."""
         if self._config.max_clue_count is not None:
             count = min(count, self._config.max_clue_count)
         return clue, count
-
-    # ------------------------------------------------------------------
-    # Lookahead helpers
-    # ------------------------------------------------------------------
 
     def _predict_opponent_removals(
         self,
@@ -361,10 +327,6 @@ class Word2VecAgent(Agent):
 
         return best_n
 
-    # ------------------------------------------------------------------
-    # Candidate-centric clue search
-    # ------------------------------------------------------------------
-
     def _find_best_clue(
         self,
         team_embedded: list[tuple[str, NDArray[np.float32]]],
@@ -386,14 +348,13 @@ class Word2VecAgent(Agent):
         Maximises count first, then similarity as a tiebreaker.
         """
         metric = self._config.similarity_metric
-        # Fast membership test: original case as stored in board_embedded
         team_set = frozenset(w for w, _ in team_embedded)
 
         best_clue: tuple[str, int] | None = None
         best_n = 0
         best_sim = float("-inf")
 
-        # Lookahead: precompute opponent removal prediction once (constant across candidates)
+        # Opponent removal prediction is constant across candidates, so compute it once.
         best_score_la: float = float("-inf")
         best_balance: int = 0
         predicted_removals: set[str] = set()
@@ -416,30 +377,26 @@ class Word2VecAgent(Agent):
             if not self._is_valid_clue(clue_word, board):
                 continue
 
-            # Rank every board word by individual similarity to this candidate clue.
-            # This directly models what the operative will do when it receives the clue.
             ranked = sorted(
                 board_embedded,
                 key=lambda wv: self._similarity(wv[1], clue_vec, metric),
                 reverse=True,
             )
 
-            # Walk down the ranking: count the unbroken prefix of team words.
-            # The first non-team word that appears would be the operative's next guess,
-            # so we cannot safely include anything beyond it.
+            # The operative guesses board words in this order, so the safe count is the
+            # unbroken prefix of team words before the first non-team word.
             n = 0
             for word, _ in ranked:
                 if word in team_set:
                     n += 1
                 else:
-                    break  # first non-team word — stop counting
+                    break
 
             if n == 0:
-                continue  # clue's top board word isn't a team word at all
+                continue
 
-            # Safety check: sim(clue, centroid of covered team words) must strictly
-            # exceed sim(clue, each individual danger word). This ensures the clue is
-            # more semantically aligned with the team cluster than with any danger word.
+            # Require sim(clue, covered-team centroid) to beat sim(clue, every danger
+            # word), so the clue is closer to the team cluster than to any danger word.
             covered_vecs = [v for _, v in ranked[:n]]
             center = self._compute_center(covered_vecs, self._config.center_method)
             sim_c = self._similarity(clue_vec, center, metric)
@@ -448,13 +405,13 @@ class Word2VecAgent(Agent):
                 continue
 
             if not self._config.use_lookahead:
-                # Greedy mode (original behaviour): prefer larger n, break ties by sim
+                # Greedy: prefer larger n, break ties by similarity.
                 if n > best_n or (n == best_n and sim_c > best_sim):
                     best_n = n
                     best_sim = sim_c
                     best_clue = (clue_word.lower(), n)
             else:
-                # Lookahead mode: simulate the future board after this clue + opponent turn
+                # Simulate the future board after this clue and the opponent's turn.
                 covered_words = {w for w, _ in ranked[:n]}
                 future_board = [
                     (w, v)
@@ -469,9 +426,9 @@ class Word2VecAgent(Agent):
                         remaining_team, future_danger_vecs_base, future_board, candidates
                     )
 
-                # Composite score: immediate + discounted future
+                # Immediate coverage plus discounted future coverage; the balance term
+                # prefers splits closer to 50/50.
                 score = n + self._config.lookahead_weight * n_next
-                # Balance tiebreaker: prefer splits closer to 50/50
                 balance = -abs(n - n_next)
 
                 if (
@@ -487,10 +444,6 @@ class Word2VecAgent(Agent):
                     best_clue = (clue_word.lower(), n)
 
         return best_clue
-
-    # ------------------------------------------------------------------
-    # Spymaster: give_clue
-    # ------------------------------------------------------------------
 
     def give_clue(
         self,
@@ -512,7 +465,6 @@ class Word2VecAgent(Agent):
         opponent_embedded = self._embed_words(list(opponent_words & set(board)))
         assassin_embedded = self._embed_words(list(assassins & set(board)))
 
-        # Individual danger vectors: used in the per-candidate safety check
         danger_vecs: list[NDArray[np.float32]] = [v for _, v in opponent_embedded] + [
             v for _, v in assassin_embedded
         ]
@@ -520,16 +472,13 @@ class Word2VecAgent(Agent):
         board_embedded = self._embed_words(board)
         board_lower = {w.lower() for w in board}
 
-        # Build candidate pool: union of top-k words nearest each individual team word.
-        # This is more effective than a single lookup near the full-team centroid because
-        # it captures candidates relevant to any team word, including tight subsets.
         candidates = self._get_candidates_per_word(team_embedded, board_lower)
         print(
             f"[{self.team}] Candidate pool: {len(candidates)} words "
             f"(top-{self._config.top_k_candidates} per each of {len(team_embedded)} team word(s))"
         )
 
-        # Provide lookahead context (read inside _find_best_clue when use_lookahead=True).
+        # Lookahead context read inside _find_best_clue when use_lookahead is set.
         self._lookahead_opponent_embedded = opponent_embedded
         self._lookahead_assassin_embedded = assassin_embedded
 
@@ -553,10 +502,6 @@ class Word2VecAgent(Agent):
             if self._is_valid_clue(word, board):
                 return word.lower()
         return "unknown"
-
-    # ------------------------------------------------------------------
-    # Operative: make_guess
-    # ------------------------------------------------------------------
 
     def make_guess(
         self,

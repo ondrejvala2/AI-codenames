@@ -226,9 +226,9 @@ def aggregate(outcomes: list[GameOutcome]) -> dict[str, Any]:
         return sum((r.rounds + 1) // 2 for r in group) / len(group) if group else math.nan
 
     if finished_results:
-        total_clues = sum(len(r.turns) for r in finished_results)
+        total_clues = sum(len(r.turns) for r in clean_results)
         correct_guesses = sum(
-            1 for r in finished_results for t in r.turns for g in t.guesses if g.result == "correct"
+            1 for r in clean_results for t in r.turns for g in t.guesses if g.result == "correct"
         )
         correct_per_clue = correct_guesses / total_clues if total_clues else math.nan
         assassin_rate = assassin_ended / n_games
